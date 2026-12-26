@@ -1,7 +1,6 @@
 
 import "./style.css";
 
-
 import type { LignePanier, Produit } from "./types.ts";
 import { formatPrix } from "./outils.ts";
 import { catalogue } from "./catalogue.ts";
@@ -35,6 +34,8 @@ const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+const messagePanierVide = trouver<HTMLParagraphElement>("#panier-vide");
+const boutonViderPanier = trouver<HTMLButtonElement>("#vider-panier");
 
 // Créer une carte produit
 function creerCarte(produit: Produit): HTMLElement {
@@ -125,12 +126,27 @@ function afficherPanier(): void {
   zoneTotal.textContent = formatPrix(totalPanier(panier));
 
   compteur.textContent = String(nombreArticles(panier));
+
+  messagePanierVide.hidden = panier.length > 0;
+  boutonViderPanier.disabled = panier.length === 0;
 }
 
 // Événements de recherche et de catégorie
 champRecherche.addEventListener("input", afficherCatalogue);
 
 filtreCategorie.addEventListener("change", afficherCatalogue);
+
+// Vider le panier
+boutonViderPanier.addEventListener("click", () => {
+  const confirmation = confirm(
+    "Voulez-vous vraiment vider votre panier ?"
+  );
+
+  if (confirmation) {
+    panier = [];
+    afficherPanier();
+  }
+});
 
 // Affichage initial
 afficherCatalogue();

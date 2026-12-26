@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr">
   <head>
@@ -8,60 +9,67 @@
   </head>
   <body>
     <!-- En-tête -->
-  <header class="entete">
-    <h1>Mini-boutique</h1>
-    <p>Panier : <span id="compteur">0</span> article(s)</p>
-  </header>
+    <header class="entete">
+      <h1>Mini-boutique</h1>
+      <p>Panier : <span id="compteur">0</span> article(s)</p>
+    </header>
 
-  <!-- Zone principale -->
-  <main class="page">
+    <!-- Zone principale -->
+    <main class="page">
 
-    <!-- Bloc produits -->
-    <section>
+      <!-- Bloc produits -->
+      <section>
 
-      <!-- Barre de filtres -->
-      <div class="filtres">
+        <!-- Barre de filtres -->
+        <div class="filtres">
 
-        <!-- Champ de recherche -->
-        <input
-          type="search"
-          id="recherche"
-          placeholder="Rechercher un produit"
-        >
+          <!-- Champ de recherche -->
+          <input
+            type="search"
+            id="recherche"
+            placeholder="Rechercher un produit"
+          >
 
-        <!-- Liste des catégories -->
-        <select id="filtre-categorie">
-          <option value="toutes">Toutes</option>
-          <option value="vetements">Vêtements</option>
-          <option value="chaussures">Chaussures</option>
-          <option value="accessoires">Accessoires</option>
-          <option value="maison">Maison</option>
-        </select>
+          <!-- Liste des catégories -->
+          <select id="filtre-categorie">
+            <option value="toutes">Toutes</option>
+            <option value="vetements">Vêtements</option>
+            <option value="chaussures">Chaussures</option>
+            <option value="accessoires">Accessoires</option>
+            <option value="maison">Maison</option>
+          </select>
 
-      </div>
+        </div>
 
-      <!-- Grille des produits -->
-      <div id="catalogue" class="grille">
-      </div>
+        <!-- Grille des produits -->
+        <div id="catalogue" class="grille">
+        </div>
 
-    </section>
+      </section>
 
-    <!-- Panier -->
-    <aside class="panier">
-      <h2>Mon panier</h2>
+      <!-- Panier -->
+      <aside class="panier">
+        <h2>Mon panier</h2>
 
-      <ul id="lignes-panier">
-      </ul>
+        <p id="panier-vide">Votre panier est vide.</p>
 
-      <p class="total">
-        Total : <strong id="total">0 F CFA</strong>
-      </p>
-    </aside>
+        <ul id="lignes-panier">
+        </ul>
 
-  </main> 
-  <footer>
-    <p>© 2026 - Khady Seck Mbaye. Tous droits réservés.</p>
-</footer>
+        <button id="vider-panier" disabled>
+          Vider le panier
+        </button>
+
+        <p class="total">
+          Total : <strong id="total">0 F CFA</strong>
+        </p>
+      </aside>
+
+    </main>
+
+    <footer>
+      <p>© 2026 - Khady Seck Mbaye. Tous droits réservés.</p>
+    </footer>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
