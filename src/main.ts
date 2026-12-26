@@ -6,7 +6,9 @@ import type { LignePanier, Produit, Tri } from "./types.ts";
 import {
   formatPrix,
   estTri,
-  trierProduits
+  trierProduits,
+  panierVersTexte,
+  texteVersPanier
 } from "./outils.ts";
 
 import { catalogue } from "./catalogue.ts";
@@ -22,8 +24,30 @@ import {
   resumeCommande
 } from "./panier.ts";
 
+// Enregistrer le panier dans localStorage
+function sauvegarderPanier(): void {
+  try {
+    localStorage.setItem(
+      "boutique-panier",
+      panierVersTexte(panier)
+    );
+  } catch {
+    console.error("Impossible d'enregistrer le panier.");
+  }
+}
+
+// Récupérer le panier enregistré
+function chargerPanier(): LignePanier[] {
+  try {
+    const texte = localStorage.getItem("boutique-panier");
+    return texteVersPanier(texte, catalogue);
+  } catch {
+    return [];
+  }
+}
+
 // État du panier, du tri et du code promo
-let panier: LignePanier[] = [];
+let panier: LignePanier[] = chargerPanier();
 let tri: Tri = "aucun";
 let codePromo = "";
 
@@ -98,6 +122,7 @@ function creerCarte(produit: Produit): HTMLElement {
 
     bouton.addEventListener("click", () => {
       panier = ajouterAuPanier(panier, produit);
+      sauvegarderPanier();
       afficherPanier();
       afficherCatalogue();
     });
@@ -143,7 +168,7 @@ function afficherCatalogue(): void {
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const element = document.createElement("li");
 
-  // Bouton -
+  // Bouton diminuer
   const boutonMoins = document.createElement("button");
   boutonMoins.textContent = "-";
 
@@ -154,6 +179,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
       -1
     );
 
+    sauvegarderPanier();
     afficherPanier();
     afficherCatalogue();
   });
@@ -162,7 +188,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const quantite = document.createElement("span");
   quantite.textContent = String(ligne.quantite);
 
-  // Bouton +
+  // Bouton augmenter
   const boutonPlus = document.createElement("button");
   boutonPlus.textContent = "+";
   boutonPlus.disabled = ligne.quantite >= ligne.produit.stock;
@@ -174,11 +200,12 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
       1
     );
 
+    sauvegarderPanier();
     afficherPanier();
     afficherCatalogue();
   });
 
-  // Nom
+  // Nom du produit
   const nom = document.createElement("span");
   nom.textContent = ligne.produit.nom;
 
@@ -194,6 +221,8 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
   boutonRetirer.addEventListener("click", () => {
     panier = retirerDuPanier(panier, ligne.produit.id);
+
+    sauvegarderPanier();
     afficherPanier();
     afficherCatalogue();
   });
@@ -234,12 +263,13 @@ function afficherPanier(): void {
   zoneTotalCommande.textContent = formatPrix(resume.total);
 }
 
-// Événements de recherche et de catégorie
+// Recherche
 champRecherche.addEventListener("input", afficherCatalogue);
 
+// Filtre par catégorie
 filtreCategorie.addEventListener("change", afficherCatalogue);
 
-// Événement de tri
+// Tri
 selectTri.addEventListener("change", () => {
   const choixTri = selectTri.value;
 
@@ -277,10 +307,14 @@ boutonViderPanier.addEventListener("click", () => {
 
   if (confirmation) {
     panier = [];
+    sauvegarderPanier();
     afficherPanier();
     afficherCatalogue();
   }
 });
+
+// Enregistrer le panier reconstitué et nettoyé
+sauvegarderPanier();
 
 // Affichage initial
 afficherCatalogue();

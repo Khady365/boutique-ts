@@ -84,7 +84,7 @@ export function nombreArticles(panier: LignePanier[]): number {
   );
 }
 
-// Calculer le prix total des articles
+// Calculer le sous-total des produits
 export function totalPanier(panier: LignePanier[]): number {
   return panier.reduce(
     (total, ligne) => total + ligne.produit.prix * ligne.quantite,
