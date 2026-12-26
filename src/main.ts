@@ -17,12 +17,15 @@ import {
   changerQuantite,
   quantiteDans,
   nombreArticles,
-  totalPanier
+  totalPanier,
+  codeValide,
+  resumeCommande
 } from "./panier.ts";
 
-// État du panier et du tri
+// État du panier, du tri et du code promo
 let panier: LignePanier[] = [];
 let tri: Tri = "aucun";
+let codePromo = "";
 
 // Récupérer les éléments HTML
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -41,11 +44,22 @@ const zoneCatalogue = trouver<HTMLDivElement>("#catalogue");
 const listePanier = trouver<HTMLUListElement>("#lignes-panier");
 const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
+
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 const selectTri = trouver<HTMLSelectElement>("#tri");
+
 const messagePanierVide = trouver<HTMLParagraphElement>("#panier-vide");
 const boutonViderPanier = trouver<HTMLButtonElement>("#vider-panier");
+
+const formulairePromo = trouver<HTMLFormElement>("#formulaire-promo");
+const champCodePromo = trouver<HTMLInputElement>("#code-promo");
+const messagePromo = trouver<HTMLParagraphElement>("#message-promo");
+
+const zoneSousTotal = trouver<HTMLSpanElement>("#sous-total");
+const zoneRemise = trouver<HTMLSpanElement>("#remise");
+const zoneLivraison = trouver<HTMLSpanElement>("#livraison");
+const zoneTotalCommande = trouver<HTMLElement>("#total-commande");
 
 // Créer une carte produit
 function creerCarte(produit: Produit): HTMLElement {
@@ -112,7 +126,7 @@ function produitsAffiches(): Produit[] {
   return trierProduits(produitsFiltres, tri);
 }
 
-// Afficher le catalogue filtré et trié
+// Afficher le catalogue
 function afficherCatalogue(): void {
   const produits = produitsAffiches();
 
@@ -129,7 +143,7 @@ function afficherCatalogue(): void {
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const element = document.createElement("li");
 
-  // Bouton diminuer la quantité
+  // Bouton -
   const boutonMoins = document.createElement("button");
   boutonMoins.textContent = "-";
 
@@ -144,11 +158,11 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     afficherCatalogue();
   });
 
-  // Afficher la quantité
+  // Quantité
   const quantite = document.createElement("span");
   quantite.textContent = String(ligne.quantite);
 
-  // Bouton augmenter la quantité
+  // Bouton +
   const boutonPlus = document.createElement("button");
   boutonPlus.textContent = "+";
   boutonPlus.disabled = ligne.quantite >= ligne.produit.stock;
@@ -164,11 +178,11 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     afficherCatalogue();
   });
 
-  // Nom du produit
+  // Nom
   const nom = document.createElement("span");
   nom.textContent = ligne.produit.nom;
 
-  // Prix total de la ligne
+  // Prix de la ligne
   const prix = document.createElement("span");
   prix.textContent = formatPrix(
     ligne.produit.prix * ligne.quantite
@@ -196,9 +210,11 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   return element;
 }
 
-// Afficher le panier
+// Afficher le panier et le résumé de commande
 function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
+
+  const resume = resumeCommande(panier, codePromo);
 
   zoneTotal.textContent = formatPrix(totalPanier(panier));
 
@@ -206,6 +222,16 @@ function afficherPanier(): void {
 
   messagePanierVide.hidden = panier.length > 0;
   boutonViderPanier.disabled = panier.length === 0;
+
+  zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+  zoneRemise.textContent = formatPrix(resume.remise);
+
+  zoneLivraison.textContent =
+    resume.livraison === 0
+      ? "Offerte"
+      : formatPrix(resume.livraison);
+
+  zoneTotalCommande.textContent = formatPrix(resume.total);
 }
 
 // Événements de recherche et de catégorie
@@ -221,6 +247,26 @@ selectTri.addEventListener("change", () => {
     tri = choixTri;
     afficherCatalogue();
   }
+});
+
+// Appliquer le code promo
+formulairePromo.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const code = champCodePromo.value;
+
+  if (codeValide(code)) {
+    codePromo = code;
+
+    messagePromo.textContent =
+      "Code TERANGA10 appliqué : 10 % de remise.";
+  } else {
+    codePromo = "";
+
+    messagePromo.textContent = "Code inconnu.";
+  }
+
+  afficherPanier();
 });
 
 // Vider le panier

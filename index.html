@@ -59,22 +59,65 @@
       </section>
 
       <!-- Panier -->
-      <aside class="panier">
-        <h2>Mon panier</h2>
+      
+<aside class="panier">
+  <h2>Mon panier (<span id="compteur">0</span>)</h2>
 
-        <p id="panier-vide">Votre panier est vide.</p>
+  <p id="panier-vide">Votre panier est vide.</p>
 
-        <ul id="lignes-panier">
-        </ul>
+  <ul id="lignes-panier"></ul>
 
-        <button id="vider-panier" disabled>
-          Vider le panier
-        </button>
+  <p>Total des articles : <span id="total">0 F</span></p>
 
-        <p class="total">
-          Total : <strong id="total">0 F CFA</strong>
-        </p>
-      </aside>
+  <button id="vider-panier" disabled>
+    Vider le panier
+  </button>
+
+  <hr>
+
+  <h3>Code promo</h3>
+
+  <form id="formulaire-promo">
+    <label for="code-promo">Code promo :</label>
+
+    <input
+      type="text"
+      id="code-promo"
+      placeholder="Entrez votre code promo"
+    >
+
+    <button type="submit">Appliquer</button>
+  </form>
+
+  <p id="message-promo"></p>
+
+  <hr>
+
+  <h3>Résumé de la commande</h3>
+
+  <p>
+    Sous-total :
+    <span id="sous-total">0 F</span>
+  </p>
+
+  <p>
+    Remise :
+    <span id="remise">0 F</span>
+  </p>
+
+  <p>
+    Livraison :
+    <span id="livraison">Offerte</span>
+  </p>
+
+  <p>
+    <strong>
+      Total :
+      <span id="total-commande">0 F</span>
+    </strong>
+  </p>
+</aside>
+
 
     </main>
 
