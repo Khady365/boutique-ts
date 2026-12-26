@@ -8,6 +8,7 @@ import { catalogue } from "./catalogue.ts";
 import {
   ajouterAuPanier,
   retirerDuPanier,
+  quantiteDans,
   nombreArticles,
   totalPanier
 } from "./panier.ts";
@@ -49,21 +50,37 @@ function creerCarte(produit: Produit): HTMLElement {
   prix.className = "prix";
   prix.textContent = formatPrix(produit.prix);
 
+  const stock = document.createElement("p");
   const bouton = document.createElement("button");
 
+  const quantite = quantiteDans(panier, produit.id);
+  const reste = produit.stock - quantite;
+
   if (produit.stock === 0) {
+    stock.textContent = "Rupture de stock";
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
+  } else if (reste === 0) {
+    stock.textContent = "Tout le stock est dans votre panier";
+    bouton.textContent = "Stock atteint";
+    bouton.disabled = true;
   } else {
+    if (reste <= 3) {
+      stock.textContent = `Plus que ${reste} disponible(s)`;
+    } else {
+      stock.textContent = `En stock : ${reste}`;
+    }
+
     bouton.textContent = "Ajouter au panier";
 
     bouton.addEventListener("click", () => {
       panier = ajouterAuPanier(panier, produit);
       afficherPanier();
+      afficherCatalogue();
     });
   }
 
-  carte.append(titre, prix, bouton);
+  carte.append(titre, prix, stock, bouton);
 
   return carte;
 }
@@ -112,6 +129,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   bouton.addEventListener("click", () => {
     panier = retirerDuPanier(panier, ligne.produit.id);
     afficherPanier();
+    afficherCatalogue();
   });
 
   element.append(bouton);
@@ -145,6 +163,7 @@ boutonViderPanier.addEventListener("click", () => {
   if (confirmation) {
     panier = [];
     afficherPanier();
+    afficherCatalogue();
   }
 });
 

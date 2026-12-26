@@ -1,11 +1,29 @@
 
 import type { LignePanier, Produit } from "./types.ts";
 
-// 1. Ajouter un produit au panier
+// 1. Calculer la quantité d'un produit dans le panier
+export function quantiteDans(
+  panier: LignePanier[],
+  idProduit: number
+): number {
+  const ligne = panier.find(
+    ligne => ligne.produit.id === idProduit
+  );
+
+  return ligne ? ligne.quantite : 0;
+}
+
+// 2. Ajouter un produit au panier en respectant le stock
 export function ajouterAuPanier(
   panier: LignePanier[],
   produit: Produit
 ): LignePanier[] {
+  const quantite = quantiteDans(panier, produit.id);
+
+  if (quantite >= produit.stock) {
+    return panier;
+  }
+
   const existe = panier.some(
     ligne => ligne.produit.id === produit.id
   );
@@ -21,7 +39,7 @@ export function ajouterAuPanier(
   );
 }
 
-// 2. Retirer un produit du panier
+// 3. Retirer un produit du panier
 export function retirerDuPanier(
   panier: LignePanier[],
   id: number
@@ -29,7 +47,7 @@ export function retirerDuPanier(
   return panier.filter(ligne => ligne.produit.id !== id);
 }
 
-// 3. Calculer le nombre total d'articles
+// 4. Calculer le nombre total d'articles
 export function nombreArticles(panier: LignePanier[]): number {
   return panier.reduce(
     (total, ligne) => total + ligne.quantite,
@@ -37,13 +55,10 @@ export function nombreArticles(panier: LignePanier[]): number {
   );
 }
 
-// 4. Calculer le prix total du panier
+// 5. Calculer le prix total du panier
 export function totalPanier(panier: LignePanier[]): number {
   return panier.reduce(
     (total, ligne) => total + ligne.produit.prix * ligne.quantite,
     0
   );
 }
-
-
-
