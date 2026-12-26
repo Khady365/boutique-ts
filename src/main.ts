@@ -8,6 +8,7 @@ import { catalogue } from "./catalogue.ts";
 import {
   ajouterAuPanier,
   retirerDuPanier,
+  changerQuantite,
   quantiteDans,
   nombreArticles,
   totalPanier
@@ -118,21 +119,69 @@ function afficherCatalogue(): void {
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const element = document.createElement("li");
 
-  element.textContent =
-    `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(
-      ligne.produit.prix
-    )}`;
+  // Bouton diminuer la quantité
+  const boutonMoins = document.createElement("button");
+  boutonMoins.textContent = "-";
 
-  const bouton = document.createElement("button");
-  bouton.textContent = "Retirer";
+  boutonMoins.addEventListener("click", () => {
+    panier = changerQuantite(
+      panier,
+      ligne.produit.id,
+      -1
+    );
 
-  bouton.addEventListener("click", () => {
+    afficherPanier();
+    afficherCatalogue();
+  });
+
+  // Afficher la quantité
+  const quantite = document.createElement("span");
+  quantite.textContent = String(ligne.quantite);
+
+  // Bouton augmenter la quantité
+  const boutonPlus = document.createElement("button");
+  boutonPlus.textContent = "+";
+  boutonPlus.disabled = ligne.quantite >= ligne.produit.stock;
+
+  boutonPlus.addEventListener("click", () => {
+    panier = changerQuantite(
+      panier,
+      ligne.produit.id,
+      1
+    );
+
+    afficherPanier();
+    afficherCatalogue();
+  });
+
+  // Nom du produit
+  const nom = document.createElement("span");
+  nom.textContent = ligne.produit.nom;
+
+  // Prix total de la ligne
+  const prix = document.createElement("span");
+  prix.textContent = formatPrix(
+    ligne.produit.prix * ligne.quantite
+  );
+
+  // Bouton retirer
+  const boutonRetirer = document.createElement("button");
+  boutonRetirer.textContent = "Retirer";
+
+  boutonRetirer.addEventListener("click", () => {
     panier = retirerDuPanier(panier, ligne.produit.id);
     afficherPanier();
     afficherCatalogue();
   });
 
-  element.append(bouton);
+  element.append(
+    boutonMoins,
+    quantite,
+    boutonPlus,
+    nom,
+    prix,
+    boutonRetirer
+  );
 
   return element;
 }

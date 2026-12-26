@@ -39,7 +39,30 @@ export function ajouterAuPanier(
   );
 }
 
-// 3. Retirer un produit du panier
+// 3. Changer la quantité d'un produit
+export function changerQuantite(
+  panier: LignePanier[],
+  idProduit: number,
+  ecart: number
+): LignePanier[] {
+  const nouveauPanier = panier.map(ligne => {
+    if (ligne.produit.id === idProduit) {
+      return {
+        ...ligne,
+        quantite: Math.min(
+          ligne.produit.stock,
+          ligne.quantite + ecart
+        )
+      };
+    }
+
+    return ligne;
+  });
+
+  return nouveauPanier.filter(ligne => ligne.quantite > 0);
+}
+
+// 4. Retirer un produit du panier
 export function retirerDuPanier(
   panier: LignePanier[],
   id: number
@@ -47,7 +70,7 @@ export function retirerDuPanier(
   return panier.filter(ligne => ligne.produit.id !== id);
 }
 
-// 4. Calculer le nombre total d'articles
+// 5. Calculer le nombre total d'articles
 export function nombreArticles(panier: LignePanier[]): number {
   return panier.reduce(
     (total, ligne) => total + ligne.quantite,
@@ -55,7 +78,7 @@ export function nombreArticles(panier: LignePanier[]): number {
   );
 }
 
-// 5. Calculer le prix total du panier
+// 6. Calculer le prix total du panier
 export function totalPanier(panier: LignePanier[]): number {
   return panier.reduce(
     (total, ligne) => total + ligne.produit.prix * ligne.quantite,
